@@ -1,9 +1,9 @@
-; Script de instalador Inno Setup 6 para Curso de Programación en Flutter v1.0.0
+; Script de instalador Inno Setup 6 para Curso de Programación en Flutter v1.1.0
 ; Compilar con:
 ;   ISCC.exe windows\installer\curso_flutter.iss
 
 #define MyAppName "Curso de Programación en Flutter"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "Curso de Programación en Flutter"
 #define MyAppExeName "CursoProgramacionFlutter.exe"
 #define MyReleaseDir "..\..\build\windows\x64\runner\Release"
@@ -40,6 +40,7 @@ Source: "{#MyReleaseDir}\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversio
 Source: "{#MyReleaseDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\..\docs\Libro_Curso_Flutter.pdf"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\..\docs\ARQUITECTURA_Y_PROYECTO.md"; DestDir: "{app}\docs"; Flags: ignoreversion
+Source: "..\..\docs\GUIA_INCORPORACION_CAPITULOS.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
