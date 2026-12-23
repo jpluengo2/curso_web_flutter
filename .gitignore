@@ -50,6 +50,9 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Entregables compilados de distribución (Windows portable / instaladores)
+# Entregables compilados de distribución (Windows portable / instaladores / Web hosting)
 /dist/
+__pycache__/
+.venv_book/
+
 
