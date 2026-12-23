@@ -556,4 +556,50 @@ dev_dependencies:
             ("¿Cuál es la función principal de `pubspec.lock`?", ["Cifrar contraseñas", "Registrar las versiones exactas resueltas para compilaciones reproducibles", "Guardar las traducciones .arb", "Configurar Inno Setup"], 1, "`pubspec.lock` congela el grafo exacto de dependencias resueltas."),
         ],
     },
+    "30": {
+        "objectives": [
+            "Dominar el principio declarativo `UI = f(state)` y distinguir con criterio entre estado efímero (local) y estado de aplicación (compartido).",
+            "Comparar de forma práctica las 7 técnicas principales de gestión de estado (`setState`, `InheritedWidget`, `Provider`, `GetX`, `Riverpod`, `Cubit` y `BLoC`) sobre un mismo caso de estudio.",
+            "Elegir la arquitectura de estado adecuada según el tamaño del equipo, la complejidad de la app y las necesidades de testabilidad.",
+            "Escribir pruebas unitarias deterministas siguiendo el patrón de las 3 'A' (`Arrange`, `Act`, `Assert`) con `flutter_test` y `bloc_test`.",
+        ],
+        "concepts": [
+            ("Estado Efímero vs. Estado de Aplicación", "En Flutter la interfaz responde a `UI = f(state)`. El estado efímero pertenece a un único widget y se resuelve con `setState`; el estado de aplicación se comparte entre pantallas y exige mecanismos desacoplados con reactividad granular."),
+            ("Técnicas Nativas: setState e InheritedWidget", "`setState` marca el widget actual para reconstrucción inmediata sin dependencias externas. `InheritedWidget` propaga datos hacia abajo en el árbol en tiempo O(1) mediante `dependOnInheritedWidgetOfExactType` y sirve de base interna a `Theme.of`, `MediaQuery.of` y `Provider`."),
+            ("Ecosistema de Librerías: Provider, GetX, Riverpod, Cubit y BLoC", "`Provider` simplifica `InheritedWidget` con `ChangeNotifier`; `GetX` apuesta por sintaxis mínima (`.obs` + `Obx`) sin `BuildContext`; `Riverpod` aporta seguridad en compilación y `ProviderContainer`; `Cubit` emite estados mediante métodos; y `BLoC` modela flujos trazables `Evento -> Estado`."),
+            ("Pruebas Unitarias y el Patrón de las 3 'A'", "Una prueba unitaria aísla la lógica de negocio sin levantar UI ni emuladores, estructurándose siempre en tres fases claras: **Arrange** (preparar instancias), **Act** (ejecutar acción o evento) y **Assert** (comprobar el resultado esperado con `expect`)."),
+        ],
+        "code_title": "Lógica desacoplada (Cubit) y prueba unitaria con las 3 'A' (bloc_test)",
+        "code": """class ContadorCubit extends Cubit<int> {
+  ContadorCubit() : super(0);
+  void incrementar() => emit(state + 1);
+  void reiniciar() => emit(0);
+}
+
+// Prueba unitaria siguiendo Arrange -> Act -> Assert
+void main() {
+  blocTest<ContadorCubit, int>(
+    'emite [1, 2, 0] al incrementar dos veces y reiniciar',
+    build: () => ContadorCubit(),          // ARRANGE
+    act: (cubit) => cubit                  // ACT
+      ..incrementar()
+      ..incrementar()
+      ..reiniciar(),
+    expect: () => const [1, 2, 0],         // ASSERT
+  );
+}""",
+        "best_practices": [
+            "Evita sobreingenierizar estados locales simples (como un toggle o pestaña interna): usa `setState` o `ValueNotifier`.",
+            "En `GetX`, libera siempre los controladores con `Get.delete<T>(tag: ...)` en `dispose()` para impedir fugas de memoria y contaminación entre pruebas.",
+            "Aísla la lógica de negocio fuera de `build()` para poder probarla en milisegundos con `ProviderContainer`, `ChangeNotifier` o `bloc_test`.",
+            "Usa selectores granulares (`Consumer`, `context.select`, `ref.watch(provider.select(...))`) para evitar reconstrucciones masivas del árbol.",
+        ],
+        "summary": "No existe una única técnica universal: combina `setState` para estado local con `Provider`, `Riverpod`, `GetX`, `Cubit` o `BLoC` para estado compartido, y respalda siempre tu lógica con pruebas unitarias basadas en Arrange, Act y Assert.",
+        "questions": [
+            ("¿Cuál de las siguientes técnicas es la pieza nativa de Flutter sobre la que se construye `Provider`?", ["GetX", "InheritedWidget", "bloc_test", "StateProvider"], 1, "`Provider` envuelve `InheritedWidget` para propagar datos de forma eficiente y con menos boilerplate."),
+            ("¿Qué técnica gestiona el estado mediante variables observables `.obs` y el widget `Obx` sin depender de `BuildContext`?", ["Riverpod", "BLoC", "GetX", "InheritedWidget"], 2, "GetX utiliza tipos reactivos `.obs` y `Obx(() => ...)` sin requerir `BuildContext`."),
+            ("¿Cuál es la diferencia principal entre `Cubit` y `BLoC` dentro del paquete `flutter_bloc`?", ["Cubit no usa Streams", "Cubit invoca métodos directamente para emitir estados, mientras que BLoC recibe clases de Eventos", "BLoC solo funciona en Android", "Cubit reemplaza a MaterialApp"], 1, "Cubit simplifica el patrón eliminando las clases de eventos y exponiendo funciones que llaman a `emit()`."),
+            ("En el patrón de las 3 'A' para pruebas unitarias, ¿qué representan sus siglas?", ["Async, Await, Apply", "Arrange, Act, Assert", "Analyze, Audit, Archive", "Build, Bind, Benchmark"], 1, "Las 3 'A' estructuran toda prueba en Arrange (preparar), Act (ejecutar) y Assert (verificar con `expect`)."),
+        ],
+    },
 }
