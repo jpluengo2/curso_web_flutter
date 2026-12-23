@@ -2,62 +2,31 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Arrancar App (Sin Impeller)",
+            "name": "Curso de Programación en Flutter (Windows)",
             "request": "launch",
             "type": "dart",
-            "args": [
-                "--no-enable-impeller"
-            ]
+            "program": "lib/main.dart",
+            "deviceId": "windows"
         },
         {
-            "name": "Arrancar App (Con Impeller)",
+            "name": "Curso de Programación en Flutter (Chrome - Web)",
             "request": "launch",
             "type": "dart",
-            "args": [
-                "--enable-impeller"
-            ]
-        },
-               {
-            "name": "Curso Web Flutter (Chrome)",
-            "request": "launch",
-            "type": "dart",
-            "args": [
-                "-d",
-                "chrome",
-                "--web-renderer",
-                "canvaskit" // Usa CanvasKit para un renderizado más consistente.
-            ]
+            "program": "lib/main.dart",
+            "deviceId": "chrome"
         },
         {
-            "name": "Curso Web Flutter (Chrome - Debug)",
+            "name": "Curso de Programación en Flutter (Edge - Web)",
             "request": "launch",
             "type": "dart",
-            "args": ["-d", "chrome"]
+            "program": "lib/main.dart",
+            "deviceId": "edge"
         },
         {
-            "name": "Curso Web Flutter (Chrome - Profile)",
+            "name": "Curso de Programación en Flutter (Dispositivo actual)",
             "request": "launch",
             "type": "dart",
-            "flutterMode": "profile",
-            "args": ["-d", "chrome"]
-        },
-        {
-            "name": "Curso Web Flutter (Chrome - Release)",
-            "request": "launch",
-            "type": "dart",
-            "flutterMode": "release",
-            "args": ["-d", "chrome"]
-        },
-        {
-            "name": "Curso Web Flutter (Edge)",
-            "request": "launch",
-            "type": "dart",
-            "args": ["-d", "edge"]
-        },
-        {
-            "name": "Curso Web Flutter (Current Device)",
-            "request": "launch",
-            "type": "dart"
+            "program": "lib/main.dart"
         }
     ]
 }

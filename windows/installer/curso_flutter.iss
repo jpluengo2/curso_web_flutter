@@ -1,4 +1,4 @@
-﻿; Script de instalador Inno Setup 6 para Curso de Programación en Flutter v1.0.0
+; Script de instalador Inno Setup 6 para Curso de Programación en Flutter v1.0.0
 ; Compilar con:
 ;   ISCC.exe windows\installer\curso_flutter.iss
 
