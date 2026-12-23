@@ -32,9 +32,9 @@ void main() {
       expect(title, 'Lección 01');
     });
 
-    test('lessonRegistry contiene las 29 lecciones (01 a 29)', () {
-      expect(lessonRegistry.length, 29);
-      for (int i = 1; i <= 29; i++) {
+    test('lessonRegistry contiene las 30 lecciones (01 a 30)', () {
+      expect(lessonRegistry.length, 30);
+      for (int i = 1; i <= 30; i++) {
         final key = i.toString().padLeft(2, '0');
         expect(
           lessonRegistry.containsKey(key),

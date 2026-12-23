@@ -31,6 +31,7 @@ import '../lessons/26_cambiar_icono_branding.dart';
 import '../lessons/27_organizacion_carpetas.dart';
 import '../lessons/28_paquetes_pub_dev_expanded.dart';
 import '../lessons/29_paquetes_pub_dev.dart';
+import '../lessons/30_gestion_de_estados_y_testing.dart';
 
 final Map<String, Widget> lessonRegistry = {
   // Conectamos el ID "01" con la clase correcta que creamos antes
@@ -63,6 +64,7 @@ final Map<String, Widget> lessonRegistry = {
   "27": const Lab27Estructura(),
   "28": const Lab28Paquetes(),
   "29": const Lab29GestionDependencias(),
+  "30": const Lab30GestionEstadosTesting(),
 };
 
 const Widget defaultPlaceholder = Center(
