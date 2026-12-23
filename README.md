@@ -2,25 +2,26 @@
 
 Aplicación interactiva multiplataforma (**Windows Desktop** y **Web**) diseñada como cuaderno de aprendizaje y referencia práctica para el desarrollo de aplicaciones con **Flutter y Dart**.
 
-Combina **29 lecciones teóricas en Markdown** con **29 laboratorios interactivos ejecutables en vivo**, visor de código fuente integrado, buscador de texto completo, zoom independiente por panel y modo claro/oscuro global persistente.
+Combina **30 lecciones teóricas en Markdown** con **30 laboratorios interactivos ejecutables en vivo**, visor de código fuente integrado, buscador de texto completo, zoom independiente por panel y modo claro/oscuro global persistente.
 
 ---
 
 ## Características Principales
 
 - **3 paneles redimensionables en escritorio** (*Índice de Lecciones*, *Conceptos Teóricos* y *Laboratorio en Vivo*) y navegación adaptativa (*Drawer* + barra inferior) en pantallas estrechas.
-- **29 lecciones completas** desde fundamentos de widgets y ciclo de vida hasta `Provider`, `BLoC`, `Riverpod`, persistencia, APIs REST, internacionalización (`intl`), Clean Architecture, rendimiento y publicación.
+- **30 lecciones completas** desde fundamentos de widgets y ciclo de vida hasta `Provider`, `GetX`, `BLoC`/`Cubit`, `Riverpod`, persistencia, APIs REST, internacionalización (`intl`), Clean Architecture, rendimiento, publicación y el **Anexo: Gestión de Estados y Testing**.
 - **Visor de código en vivo (`</>`)**: permite consultar el código Dart exacto de cada laboratorio directamente desde la interfaz.
-- **Buscador profundo**: busca simultáneamente en números de lección, títulos y todo el texto teórico de las 29 guías.
+- **Buscador profundo**: busca simultáneamente en números de lección, títulos y todo el texto teórico de las 30 guías.
 - **Zoom lógico independiente (50% – 250%)** en cada panel con *reflow* real de texto e iconos.
-- **Modo Claro y Modo Oscuro global** sincronizado en pantallas, diálogos, buscador y los 29 laboratorios, con preferencia guardada en disco.
+- **Modo Claro y Modo Oscuro global** sincronizado en pantallas, diálogos, buscador y los 30 laboratorios, con preferencia guardada en disco.
 
 ---
 
 ## Documentación y Recursos de Estudio
 
 - **Documentación Técnica y Arquitectura del Proyecto:** [docs/ARQUITECTURA_Y_PROYECTO.md](docs/ARQUITECTURA_Y_PROYECTO.md)
-- **Manual Completo de Estudio (Libro PDF):** [docs/Libro_Curso_Flutter.pdf](docs/Libro_Curso_Flutter.pdf)
+- **Guía Reutilizable para Incorporar Nuevos Capítulos:** [docs/GUIA_INCORPORACION_CAPITULOS.md](docs/GUIA_INCORPORACION_CAPITULOS.md)
+- **Manual Completo de Estudio (Libro PDF · v1.1.0):** [docs/Libro_Curso_Flutter.pdf](docs/Libro_Curso_Flutter.pdf)
 
 ---
 
@@ -68,19 +69,20 @@ flutter build windows --release
 ## Estructura Resumida
 
 ```text
-├── assets/markdown/         # 29 guías teóricas del curso (01..29_*.md)
-├── docs/                    # Documentación de arquitectura y Libro PDF de estudio
+├── assets/markdown/         # 30 guías teóricas del curso (01..30_*.md)
+├── docs/                    # Documentación de arquitectura, guía de capítulos y Libro PDF
 ├── lib/
 │   ├── config/              # Temas Material 3 y comportamiento de scroll
-│   ├── lessons/             # 29 laboratorios interactivos (01..29_*.dart)
+│   ├── lessons/             # 30 laboratorios interactivos (01..30_*.dart)
 │   ├── models/              # Descubrimiento dinámico (AssetManifest) y registro de labs
 │   ├── providers/           # Estado global (NotebookProvider) y tema persistente
 │   └── ui/                  # Pantalla principal, buscador, PanelCard y LabCodeViewer
-├── test/                    # Pruebas unitarias y de widgets
+├── test/                    # Pruebas unitarias (3 A) y de widgets
+├── tools/book_generator/    # Generador portable HTML5/CSS/Pygments del Libro PDF
 ├── web/                     # Configuración moderna Flutter Web (flutter_bootstrap.js)
 └── windows/                 # Runner Win32 (CursoProgramacionFlutter.exe) y script Inno Setup
 ```
 
 ---
 
-**Versión:** `1.0.0` · **Curso de Programación en Flutter**
+**Versión:** `1.1.0` · **Curso de Programación en Flutter**

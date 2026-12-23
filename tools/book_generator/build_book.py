@@ -227,7 +227,7 @@ def build_html(meta: dict) -> str:
       </table>
       <div class="colophon">
         <h3>Colofón</h3>
-        <p><strong>Curso de Programación en Flutter — Manual Completo de Estudio y Referencia</strong> (Edición v1.0.0, 2026). Compilado a partir de las guías teóricas y laboratorios interactivos del proyecto para su estudio offline y acompañamiento de la aplicación multiplataforma (Web y Windows).</p>
+        <p><strong>Curso de Programación en Flutter — Manual Completo de Estudio y Referencia</strong> (Edición v1.1.0, 2026). Compilado a partir de las guías teóricas y laboratorios interactivos del proyecto para su estudio offline y acompañamiento de la aplicación multiplataforma (Web y Windows).</p>
       </div>
     </section>
     """
@@ -248,7 +248,7 @@ def build_html(meta: dict) -> str:
       vertical-align: bottom; padding-bottom: 5pt; border-bottom: 0.5pt solid #e2e8f0;
     }}
     @top-right {{
-      content: "Manual Completo de Estudio · v1.0";
+      content: "Manual Completo de Estudio · v1.1";
       font-family: "Segoe UI", Arial, sans-serif;
       font-size: 8pt; color: #64748b; white-space: nowrap;
       vertical-align: bottom; padding-bottom: 5pt; border-bottom: 0.5pt solid #e2e8f0;
@@ -387,12 +387,12 @@ def build_html(meta: dict) -> str:
         <div class="stat-card"><span class="stat-num">{len(MODULES)}</span><span class="stat-lbl">Módulos</span></div>
         <div class="stat-card"><span class="stat-num">{total_chapters}</span><span class="stat-lbl">Capítulos</span></div>
         <div class="stat-card"><span class="stat-num">{total_questions}</span><span class="stat-lbl">Preguntas Test</span></div>
-        <div class="stat-card"><span class="stat-num">v1.0</span><span class="stat-lbl">Flutter 3.41 / Dart 3</span></div>
+        <div class="stat-card"><span class="stat-num">v1.1</span><span class="stat-lbl">Flutter 3.41 / Dart 3</span></div>
       </div>
     </div>
     <div class="cover-bottom">
       <div>
-        <div class="cover-edition">Curso de Programación en Flutter · Edición 1.0 (2026)</div>
+        <div class="cover-edition">Curso de Programación en Flutter · Edición 1.1 (2026)</div>
         <div>Basado en las {total_lines:,} líneas de teoría Markdown y {total_chapters} laboratorios en vivo del proyecto.</div>
       </div>
       <div>Formato A4 · Estudio Offline</div>
@@ -410,7 +410,7 @@ def build_html(meta: dict) -> str:
     </div>
     <table class="meta-table">
       <tr><th>Título de la obra</th><td>Curso de Programación en Flutter — Manual Completo de Estudio y Referencia</td></tr>
-      <tr><th>Edición y versión</th><td>Versión 1.0.0 · Año 2026</td></tr>
+      <tr><th>Edición y versión</th><td>Versión 1.1.0 · Año 2026</td></tr>
       <tr><th>Plataformas del curso</th><td>Flutter Web y Windows Desktop (x64) · Compatible con Dart 3.11+ / Flutter 3.41+</td></tr>
       <tr><th>Fuente académica</th><td>Guías en <code>assets/markdown/</code> y laboratorios en <code>lib/lessons/</code></td></tr>
       <tr><th>Documentación técnica</th><td><code>docs/ARQUITECTURA_Y_PROYECTO.md</code></td></tr>
@@ -438,32 +438,38 @@ def build_html(meta: dict) -> str:
 
 
 def main():
+    import shutil
+
     meta = load_course_meta()
     html_doc = build_html(meta)
     browser = find_browser()
     os.makedirs(os.path.dirname(OUT_PDF), exist_ok=True)
-    with tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8") as tmp:
-        tmp.write(html_doc)
-        tmp_html = tmp.name
+    work_dir = tempfile.mkdtemp(prefix="book_pdf_build_")
+    tmp_html = os.path.join(work_dir, "book.html")
+    tmp_pdf = os.path.join(work_dir, "book.pdf")
+    profile_dir = os.path.join(work_dir, "chrome_profile")
     try:
+        with open(tmp_html, "w", encoding="utf-8") as f:
+            f.write(html_doc)
         file_url = "file:///" + tmp_html.replace("\\", "/")
         cmd = [
             browser,
             "--headless=new",
             "--disable-gpu",
             "--no-sandbox",
-            "--print-to-pdf-no-header",
-            f"--print-to-pdf={OUT_PDF}",
+            f"--user-data-dir={profile_dir}",
+            "--no-pdf-header-footer",
+            f"--print-to-pdf={tmp_pdf}",
             file_url,
         ]
         res = subprocess.run(cmd, capture_output=True, text=True)
-        if res.returncode != 0:
+        if res.returncode != 0 or not os.path.exists(tmp_pdf) or os.path.getsize(tmp_pdf) == 0:
             print("STDERR:", res.stderr)
-            sys.exit(res.returncode)
+            sys.exit(res.returncode or 1)
+        shutil.copyfile(tmp_pdf, OUT_PDF)
         print(f"PDF generado con éxito: {OUT_PDF} ({os.path.getsize(OUT_PDF) / 1024:.1f} KB)")
     finally:
-        if os.path.exists(tmp_html):
-            os.remove(tmp_html)
+        shutil.rmtree(work_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":

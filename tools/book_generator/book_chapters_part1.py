@@ -47,6 +47,12 @@ MODULES = [
         "subtitle": "Estructura profesional de carpetas y catálogo de paquetes esenciales del ecosistema Flutter.",
         "lessons": ["27", "28", "29"],
     },
+    {
+        "num": "VIII",
+        "title": "Anexo: Gestión de Estados Comparada y Testing",
+        "subtitle": "Comparativa práctica de las 7 técnicas de gestión de estado en Flutter y validación automatizada mediante pruebas unitarias (patrón 3 A).",
+        "lessons": ["30"],
+    },
 ]
 
 CHAPTERS_PART1 = {

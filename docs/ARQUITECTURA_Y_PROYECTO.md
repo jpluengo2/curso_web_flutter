@@ -1,6 +1,6 @@
 # Documentación Técnica y Arquitectura — *Curso de Programación en Flutter*
 
-> **Versión:** `1.0.0+1` · **SDK:** Flutter `3.41.4` / Dart `3.11.1` (restricción `>=3.10.0 <4.0.0`)  
+> **Versión:** `1.1.0+2` · **SDK:** Flutter `3.41.4` / Dart `3.11.1` (restricción `>=3.10.0 <4.0.0`)  
 > **Plataformas verificadas:** Windows Desktop (x64) y Flutter Web  
 > **Repositorio GitHub:** `https://github.com/jpluengo2/curso_web_flutter`  
 > **Paquete Dart interno:** `curso_web_flutter` (conservado para compatibilidad de imports `package:curso_web_flutter/...`)
@@ -9,7 +9,9 @@
 
 ## 1. Visión General del Proyecto y Metodología
 
-**Curso de Programación en Flutter** es una aplicación interactiva en formato cuaderno de aprendizaje (*notebook*) que combina **29 lecciones teóricas extensas en Markdown** (~31.000 líneas en español) con **29 laboratorios ejecutables en vivo** escritos en Dart/Flutter, acompañados de un visor del código fuente del laboratorio, buscador de texto completo, zoom lógico independiente por panel (*reflow*) y modo claro/oscuro global persistente.
+**Curso de Programación en Flutter** es una aplicación interactiva en formato cuaderno de aprendizaje (*notebook*) que combina **30 lecciones teóricas extensas en Markdown** (~31.500 líneas en español) con **30 laboratorios ejecutables en vivo** escritos en Dart/Flutter, acompañados de un visor del código fuente del laboratorio, buscador de texto completo, zoom lógico independiente por panel (*reflow*) y modo claro/oscuro global persistente.
+
+> **¿Quieres incorporar nuevos capítulos (`31`, `32`, ...)?** Consulta el procedimiento operativo paso a paso en [docs/GUIA_INCORPORACION_CAPITULOS.md](GUIA_INCORPORACION_CAPITULOS.md).
 
 ### 1.1 Metodología de Supervisión y Puesta a Punto
 
@@ -45,14 +47,14 @@ flowchart TD
 
     subgraph Data["Modelo y Descubrimiento (lib/models/)"]
         MODEL["Lesson.loadAllLessons()\n• Lee AssetManifest\n• Descubre assets/markdown/*.md\n• Extrae título desde # H1\n• Empareja lib/lessons/*.dart"]
-        REG["lessonRegistry\nMap<String, Widget> ('01'..'29')"]
+        REG["lessonRegistry\nMap<String, Widget> ('01'..'30')"]
     end
 
     subgraph UI["Capa de Presentación (lib/ui/)"]
         HOME["NotebookHomePage\nBreakpoint 900 px"]
         DESK["Escritorio (>= 900 px)\nMultiSplitView (3 PanelCard)"]
         MOB["Móvil (< 900 px)\nDrawer + IndexedStack + BottomNav"]
-        SIDE["SidebarWidget\nÍndice de 29 lecciones"]
+        SIDE["SidebarWidget\nÍndice de 30 lecciones"]
         THEO["TheoryWidget\nMarkdown + CustomPreBuilder"]
         LAB["LabWidget\nLabCodeViewer + LiveWidget"]
         SEARCH["LessonSearchDelegate\nBúsqueda en título, ID y teoría"]
@@ -95,7 +97,7 @@ sequenceDiagram
     Prov->>Model: loadAllLessons()
     Model->>Bundle: AssetManifest.loadFromAssetBundle()
     Bundle-->>Model: Lista de *.md y lib/lessons/*.dart
-    loop Para cada una de las 29 lecciones
+    loop Para cada una de las 30 lecciones
         Model->>Bundle: loadString(markdownPath) + loadString(dartPath)
         Model->>Model: extractTitleFromMarkdown(# H1) + lookup lessonRegistry[id]
     end
@@ -110,7 +112,7 @@ sequenceDiagram
 - **Zoom lógico independiente (`PanelCard`)**: En lugar de escalar con `Transform.scale` (que recorta texto y produce pixelado), cada panel envuelve a su hijo en `MediaQuery(textScaler: TextScaler.linear(_scale))` y escala `IconThemeData.size` entre `50%` y `250%`. Esto provoca un *reflow* real y mantiene el texto nítido.
 - **Renderizado diferenciado de bloques Markdown (`CustomPreBuilder`)**: Distingue bloques ` ```dart ` (caja de código con tipografía monoespaciada y scroll horizontal) frente a otros bloques preformateados (paneles informativos destacados con borde lateral ámbar).
 - **Visor de código en vivo (`LabCodeViewer`)**: Dado que `pubspec.yaml` declara `lib/lessons/` como carpeta de *assets*, cada lección carga su propio código `.dart` en `Lesson.labCode` y lo muestra bajo demanda desde el botón flotante `</>` en el panel de laboratorio.
-- **Modo oscuro global**: Controlado en `NotebookProvider.themeMode` e inyectado directamente en `MaterialApp.themeMode`, lo que garantiza que `AlertDialog`, `LabCodeViewer`, `LessonSearchDelegate` y las tarjetas (`_buildExampleCard`) de los 29 laboratorios compartan un contraste coherente.
+- **Modo oscuro global**: Controlado en `NotebookProvider.themeMode` e inyectado directamente en `MaterialApp.themeMode`, lo que garantiza que `AlertDialog`, `LabCodeViewer`, `LessonSearchDelegate` y las tarjetas (`_buildExampleCard`) de los 30 laboratorios compartan un contraste coherente.
 - **Scroll compatible con ratón y tacto (`MyCustomScrollBehavior`)**: Habilita `PointerDeviceKind.mouse` además de `touch` para permitir arrastrar listas y `PageView` en navegadores web y escritorio Windows.
 
 ---
@@ -124,15 +126,16 @@ curso_web_flutter/
 │   ├── fonts/                      # Directorio reservado para fuentes personalizadas
 │   ├── icons/                      # Directorio reservado para iconos propios
 │   ├── images/                     # Directorio reservado para imágenes locales
-│   └── markdown/                   # 29 archivos fuente de teoría del curso (01..29_*.md)
+│   └── markdown/                   # 30 archivos fuente de teoría del curso (01..30_*.md)
 ├── docs/                           # Documentación versionada del proyecto
 │   ├── ARQUITECTURA_Y_PROYECTO.md  # Este documento técnico de arquitectura
-│   └── Libro_Curso_Flutter.pdf     # Manual completo de estudio en formato libro PDF
+│   ├── GUIA_INCORPORACION_CAPITULOS.md # SOP reutilizable para añadir capítulos 31+
+│   └── Libro_Curso_Flutter.pdf     # Manual completo de estudio en formato libro PDF (v1.1.0)
 ├── dist/                           # (Excluido de Git) Entregables compilados Windows
 │   └── windows/
 │       ├── portable/               # Carpeta lista para ejecutar CursoProgramacionFlutter.exe
-│       ├── CursoProgramacionFlutter_v1.0.0_Windows_Portable.zip
-│       └── CursoProgramacionFlutter_Setup_v1.0.0.exe
+│       ├── CursoProgramacionFlutter_v1.1.0_Windows_Portable.zip
+│       └── CursoProgramacionFlutter_Setup_v1.1.0.exe
 ├── lib/
 │   ├── main.dart                   # Arranque, intl, error handlers y MaterialApp global
 │   ├── config/
@@ -140,7 +143,7 @@ curso_web_flutter/
 │   │   └── app_theme.dart          # Temas claro y oscuro Material 3 (ColorScheme.fromSeed)
 │   ├── models/
 │   │   ├── lesson_model.dart       # Entidad Lesson, carga AssetManifest y extracción de H1
-│   │   └── lesson_registry.dart    # Mapa estático ID ('01'..'29') -> Widget de laboratorio
+│   │   └── lesson_registry.dart    # Mapa estático ID ('01'..'30') -> Widget de laboratorio
 │   ├── providers/
 │   │   └── notebook_provider.dart  # Estado global (lecciones, selección y ThemeMode persistente)
 │   ├── ui/
@@ -151,9 +154,12 @@ curso_web_flutter/
 │   │   └── widgets/
 │   │       ├── lab_code_viewer.dart # FAB + diálogo modal con código fuente .dart del lab
 │   │       └── panel_card.dart     # Tarjeta contenedora con barra de título y zoom 50%-250%
-│   └── lessons/                    # 29 laboratorios interactivos (01..29_*.dart)
+│   └── lessons/                    # 30 laboratorios interactivos (01..30_*.dart)
 ├── test/
-│   └── widget_test.dart            # Pruebas unitarias, de estado y regresión de widgets
+│   ├── widget_test.dart            # Pruebas unitarias, de estado y regresión de widgets
+│   └── lesson_30_state_management_test.dart # Suite 3 A (Provider, GetX, Riverpod, Cubit, BLoC) y Lab 30
+├── tools/
+│   └── book_generator/             # Generador portable del Libro PDF (build_book.py + part1/part2)
 ├── web/
 │   ├── index.html                  # Entrada Web moderna con flutter_bootstrap.js
 │   ├── manifest.json               # Manifiesto PWA («Curso de Programación en Flutter»)
@@ -174,14 +180,14 @@ curso_web_flutter/
 │       └── resources/app_icon.ico  # Icono de la aplicación Windows
 ├── android/, ios/, linux/, macos/  # Plantillas multiplataforma estándar de Flutter
 ├── analysis_options.yaml           # Reglas flutter_lints y exclusiones (build/**, dist/**)
-├── pubspec.yaml                    # Manifiesto del paquete, versión 1.0.0+1, deps y assets
+├── pubspec.yaml                    # Manifiesto del paquete, versión 1.1.0+2, deps y assets
 ├── .gitignore                      # Exclusiones de compilación y /dist/
 └── README.md                       # Guía de entrada del repositorio
 ```
 
 ---
 
-## 4. Catálogo de las 29 Lecciones y Laboratorios
+## 4. Catálogo de las 30 Lecciones y Laboratorios
 
 | ID | Título Extraído (`# H1`) | Teoría (`assets/markdown/`) | Laboratorio (`lib/lessons/`) | Widget en `lessonRegistry` | Naturaleza del Lab |
 |---|---|---|---|---|---|
@@ -214,6 +220,7 @@ curso_web_flutter/
 | 27 | Organización de Carpetas en Proyectos Flutter | `27_organizacion_carpetas.md` | `27_organizacion_carpetas.dart` | `Lab27Estructura` | Explorador interactivo de arquitecturas |
 | 28 | Paquetes Populares de pub.dev - Guía Completa | `28_paquetes_pub_dev_expanded.md` | `28_paquetes_pub_dev_expanded.dart` | `Lab28Paquetes` | Catálogo interactivo ampliado |
 | 29 | Paquetes Populares de pub.dev | `29_paquetes_pub_dev.md` | `29_paquetes_pub_dev.dart` | `Lab29GestionDependencias` | Gestión de dependencias y `pubspec` |
+| 30 | Anexo: Gestión de Estados y Testing | `30_gestion_de_estados_y_testing.md` | `30_gestion_de_estados_y_testing.dart` | `Lab30GestionEstadosTesting` | 7 técnicas reales (`setState`, `InheritedWidget`, `Provider`, `GetX`, `Riverpod`, `Cubit`, `BLoC`) + Runner 3 A |
 
 ---
 
@@ -223,13 +230,14 @@ curso_web_flutter/
 
 | Paquete | Versión | Uso principal | Web | Windows |
 |---|---|---|---|---|
-| `provider` | `^6.1.1` | Estado global (`NotebookProvider`) y Lab 12 | Sí | Sí |
+| `provider` | `^6.1.1` | Estado global (`NotebookProvider`), Lab 12 y Lab 30 | Sí | Sí |
 | `flutter_markdown` + `markdown` | `^0.7.1` / `^7.3.0` | Renderizado de teoría Markdown y `CustomPreBuilder` | Sí | Sí |
 | `multi_split_view` | `^3.6.1` | 3 paneles redimensionables en escritorio | Sí | Sí |
 | `shared_preferences` | `^2.2.2` | Persistencia del modo oscuro y Lab 13 | Sí | Sí |
 | `flutter_secure_storage` | `^9.0.0` | Almacenamiento cifrado en Lab 13 (Win32 DPAPI en Windows) | Sí | Sí (plugin C++) |
-| `flutter_riverpod` | `^2.4.9` | Laboratorio 20 (`ProviderScope` aislado) | Sí | Sí |
-| `flutter_bloc` + `equatable` | `^8.1.3` / `^2.0.5` | Laboratorio 12 (BLoC/Cubit) | Sí | Sí |
+| `flutter_riverpod` | `^2.4.9` | Laboratorio 20 y Laboratorio 30 (`ProviderScope` aislado) | Sí | Sí |
+| `flutter_bloc` + `equatable` | `^8.1.3` / `^2.0.5` | Laboratorio 12 y Laboratorio 30 (BLoC/Cubit) | Sí | Sí |
+| `get` | `^4.7.3` | Laboratorio 30 (GetX con `RxInt`, `Obx` y limpieza en `dispose`) | Sí | Sí |
 | `http` + `dio` | `^1.2.0` / `^5.4.0` | Laboratorio 14 (peticiones REST reales) | Sí | Sí |
 | `flutter_localizations` + `intl` | SDK / `0.20.2` | Localización global y Laboratorio 21 | Sí | Sí |
 | `cupertino_icons` | `^1.0.8` | Iconografía complementaria | Sí | Sí |
@@ -252,6 +260,7 @@ Se eliminaron de `pubspec.yaml` 8 paquetes sin ningún `import` en `lib/`: `fire
 7. **Fugas de memoria y seguridad asíncrona**: Se añadió `dispose()` a `_splitController` (`home_page.dart`) y a los controladores/nodos de foco de los laboratorios `01`, `13`, `14`, `15`, `17`, `18` y `25`, además de guardas `if (!mounted) return;` tras operaciones `await` en los laboratorios `05`, `13`, `14`, `15`, `17` y `23`.
 8. **Cargador Web moderno**: `web/index.html` migrado de `serviceWorkerVersion`/`flutter.js` a `<script src="flutter_bootstrap.js" async></script>`.
 9. **Limpieza del analizador (164 → 0 issues)**: Excluido `build/**` y `dist/**` en `analysis_options.yaml`; eliminados archivos muertos (`assets/.DS_Store`, `markdown_viewer.dart`, `topic_list_tile.dart`); actualizadas APIs deprecadas (`.withValues(alpha: ...)`, `surfaceContainerHighest`, `RadioGroup`, `onWillAcceptWithDetails`/`onAcceptWithDetails`, `Color.toARGB32()`, `UnsupportedError`).
+10. **Evolución `v1.1.0` (Lección 30 y Documentación Reutilizable)**: Incorporada la lección 30 (*Anexo: Gestión de Estados y Testing*) en Markdown y laboratorio unificado con las 7 técnicas reales (añadiendo `get: ^4.7.3`) + runner visual de Unit Testing (3 "A"), ampliada la suite a 12 tests automatizados (`test/lesson_30_state_management_test.dart`), añadido el **Módulo VIII** al Manual PDF (`v1.1.0`) y creada la guía operativa [docs/GUIA_INCORPORACION_CAPITULOS.md](GUIA_INCORPORACION_CAPITULOS.md).
 
 ---
 
