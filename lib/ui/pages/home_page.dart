@@ -6,7 +6,6 @@ import 'package:multi_split_view/multi_split_view.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/notebook_provider.dart';
-import '../../config/app_theme.dart';
 import '../../models/lesson_model.dart';
 import '../widgets/panel_card.dart';
 
@@ -67,7 +66,7 @@ class CustomPreBuilder extends MarkdownElementBuilder {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF332B00) : Colors.amber.withOpacity(0.15),
+          color: isDark ? const Color(0xFF332B00) : Colors.amber.withValues(alpha: 0.15),
           borderRadius: const BorderRadius.only(
             topRight: Radius.circular(8),
             bottomRight: Radius.circular(8),
@@ -281,12 +280,12 @@ class _SidebarScrollableState extends State<_SidebarScrollable> {
           final isSelected = widget.selectedLesson == lesson;
           return ListTile(
             dense: true,
-            hoverColor: colorScheme.primary.withOpacity(0.05),
+            hoverColor: colorScheme.primary.withValues(alpha: 0.05),
             selected: isSelected,
-            selectedTileColor: colorScheme.primary.withOpacity(0.1),
+            selectedTileColor: colorScheme.primary.withValues(alpha: 0.1),
             leading: CircleAvatar(
               radius: 12,
-              backgroundColor: isSelected ? colorScheme.primary : colorScheme.surfaceVariant,
+              backgroundColor: isSelected ? colorScheme.primary : colorScheme.surfaceContainerHighest,
               child: Text(
                 lesson.id,
                 style: TextStyle(
@@ -329,7 +328,6 @@ class NotebookHomePage extends StatefulWidget {
 class _NotebookHomePageState extends State<NotebookHomePage> {
   late MultiSplitViewController _splitController;
   int _mobileTabIndex = 0;
-  bool _isDarkMode = false; 
 
   @override
   void initState() {
@@ -367,16 +365,18 @@ class _NotebookHomePageState extends State<NotebookHomePage> {
     );
   }
 
-  void _toggleTheme(bool isDark) {
-    setState(() => _isDarkMode = isDark);
+  @override
+  void dispose() {
+    _splitController.dispose();
+    super.dispose();
   }
 
   void _showSettingsDialog() {
     showDialog(
       context: context,
       builder: (BuildContext ctx) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
+        return Consumer<NotebookProvider>(
+          builder: (context, provider, _) {
             return AlertDialog(
               title: const Row(
                 children: [
@@ -390,17 +390,17 @@ class _NotebookHomePageState extends State<NotebookHomePage> {
                 children: [
                   SwitchListTile(
                     title: const Text('Modo Oscuro', style: TextStyle(fontWeight: FontWeight.bold)),
-                    secondary: Icon(_isDarkMode ? Icons.dark_mode : Icons.light_mode),
-                    value: _isDarkMode,
+                    secondary: Icon(provider.isDarkMode ? Icons.dark_mode : Icons.light_mode),
+                    value: provider.isDarkMode,
                     onChanged: (bool value) {
-                      setDialogState(() => _isDarkMode = value);
-                      _toggleTheme(value);
+                      provider.toggleDarkMode(value);
                     },
                   ),
                   const Divider(),
                   const ListTile(
-                    leading: Icon(Icons.language, color: Colors.grey),
-                    title: Text('Idioma (próximamente)', style: TextStyle(color: Colors.grey)),
+                    leading: Icon(Icons.info_outline),
+                    title: Text('Curso de Programación en Flutter'),
+                    subtitle: Text('Versión 1.0.0'),
                   ),
                 ],
               ),
@@ -411,7 +411,7 @@ class _NotebookHomePageState extends State<NotebookHomePage> {
                 ),
               ],
             );
-          }
+          },
         );
       },
     );
@@ -419,137 +419,117 @@ class _NotebookHomePageState extends State<NotebookHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final activeTheme = _isDarkMode ? AppTheme.darkTheme : AppTheme.lightTheme;
+    final isInitialLoading = context.select<NotebookProvider, bool>((p) => p.isInitialLoading);
+    final error = context.select<NotebookProvider, String?>((p) => p.error);
+    final isEmpty = context.select<NotebookProvider, bool>((p) => p.lessons.isEmpty);
+    final lessonTitle = context.select<NotebookProvider, String>((p) => p.selectedLesson?.title ?? 'Cargando...');
 
-    return Theme(
-      data: activeTheme,
-      child: Builder(
-        builder: (context) {
-          final isInitialLoading = context.select<NotebookProvider, bool>((p) => p.isInitialLoading);
-          final error = context.select<NotebookProvider, String?>((p) => p.error);
-          final isEmpty = context.select<NotebookProvider, bool>((p) => p.lessons.isEmpty);
-          final lessonTitle = context.select<NotebookProvider, String>((p) => p.selectedLesson?.title ?? 'Cargando...');
+    if (isInitialLoading) {
+      return Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
 
-          if (isInitialLoading) {
-            return Scaffold(
-              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-              body: const Center(child: CircularProgressIndicator())
-            );
-          }
+    if (error != null) {
+      return Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        appBar: AppBar(title: const Text('Error de Carga')),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Text(error, textAlign: TextAlign.center, style: const TextStyle(color: Colors.red, fontSize: 16)),
+          ),
+        ),
+      );
+    }
 
-          if (error != null) {
-            return Scaffold(
-              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-              appBar: AppBar(title: const Text('Error de Carga')),
-              body: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Text(error, textAlign: TextAlign.center, style: const TextStyle(color: Colors.red, fontSize: 16)),
-                ),
+    if (isEmpty) {
+      return Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        body: const Center(child: Text("No se encontraron lecciones.")),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isMobile = constraints.maxWidth < 900;
+
+        return Scaffold(
+          backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+          appBar: AppBar(
+            title: RichText(
+              overflow: TextOverflow.ellipsis,
+              text: TextSpan(
+                text: 'Curso de Programación en Flutter: ',
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white),
+                children: <TextSpan>[
+                  TextSpan(
+                    text: lessonTitle,
+                    style: const TextStyle(fontWeight: FontWeight.normal, fontStyle: FontStyle.italic, color: Colors.white70),
+                  ),
+                ],
               ),
-            );
-          }
-
-          if (isEmpty) {
-            return Scaffold(
-              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-              body: const Center(child: Text("No se encontraron lecciones.")),
-            );
-          }
-
-          return LayoutBuilder(
-            builder: (context, constraints) {
-              final isMobile = constraints.maxWidth < 900;
-
-              return Scaffold(
-                backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-                appBar: AppBar(
-                  title: RichText(
-                    overflow: TextOverflow.ellipsis,
-                    text: TextSpan(
-                      text: 'Curso Web de Flutter: ',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white),
-                      children: <TextSpan>[
-                        TextSpan(
-                          text: lessonTitle,
-                          style: const TextStyle(fontWeight: FontWeight.normal, fontStyle: FontStyle.italic, color: Colors.white70),
-                        ),
-                      ],
+            ),
+            backgroundColor: Colors.blue.shade900,
+            foregroundColor: Colors.white,
+            elevation: 2,
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.search),
+                tooltip: 'Buscar Lección',
+                onPressed: () async {
+                  final provider = context.read<NotebookProvider>();
+                  final selectedLesson = await showSearch<Lesson?>(
+                    context: context,
+                    delegate: LessonSearchDelegate(provider.lessons),
+                  );
+                  if (selectedLesson != null && context.mounted) {
+                    provider.selectLesson(selectedLesson);
+                  }
+                },
+              ),
+              IconButton(
+                icon: const Icon(Icons.settings),
+                tooltip: 'Configuración',
+                onPressed: _showSettingsDialog,
+              ),
+              const SizedBox(width: 8),
+            ],
+          ),
+          drawer: isMobile
+              ? Drawer(
+                  backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+                  child: SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: PanelCard(
+                        title: 'Índice',
+                        icon: Icons.list_alt_rounded,
+                        borderColor: Theme.of(context).colorScheme.primary,
+                        child: const SidebarWidget(isMobile: true),
+                      ),
                     ),
                   ),
-                  backgroundColor: Colors.blue.shade900,
-                  foregroundColor: Colors.white,
-                  elevation: 2,
-                  actions: [
-                    // ==========================================
-                    // ¡NUESTRO NUEVO BOTÓN DE BÚSQUEDA!
-                    // ==========================================
-                    IconButton(
-                      icon: const Icon(Icons.search),
-                      tooltip: 'Buscar Lección',
-                      onPressed: () async {
-                        // 1. Obtenemos las lecciones del provider
-                        final provider = context.read<NotebookProvider>();
-                        
-                        // 2. Abrimos la pantalla transparente de búsqueda
-                        final selectedLesson = await showSearch<Lesson?>(
-                          context: context,
-                          delegate: LessonSearchDelegate(provider.lessons),
-                        );
-                        
-                        // 3. Si el usuario tocó un resultado, cargamos esa lección
-                        if (selectedLesson != null && context.mounted) {
-                          provider.selectLesson(selectedLesson);
-                        }
-                      },
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.settings),
-                      tooltip: 'Configuración',
-                      onPressed: _showSettingsDialog,
-                    ),
-                    const SizedBox(width: 8),
+                )
+              : null,
+          bottomNavigationBar: isMobile
+              ? BottomNavigationBar(
+                  currentIndex: _mobileTabIndex,
+                  onTap: (index) => setState(() => _mobileTabIndex = index),
+                  selectedItemColor: Theme.of(context).colorScheme.primary,
+                  items: const [
+                    BottomNavigationBarItem(icon: Icon(Icons.article_outlined), label: 'Teoría'),
+                    BottomNavigationBarItem(icon: Icon(Icons.science_outlined), label: 'Laboratorio'),
                   ],
-                ),
-                
-                drawer: isMobile
-                    ? Drawer(
-                        backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-                        child: SafeArea(
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: PanelCard(
-                              title: 'Índice',
-                              icon: Icons.list_alt_rounded,
-                              borderColor: Theme.of(context).colorScheme.primary,
-                              child: const SidebarWidget(isMobile: true), 
-                            ),
-                          ),
-                        ),
-                      )
-                    : null,
-
-                bottomNavigationBar: isMobile
-                    ? BottomNavigationBar(
-                        currentIndex: _mobileTabIndex,
-                        onTap: (index) => setState(() => _mobileTabIndex = index),
-                        selectedItemColor: Colors.blue.shade900,
-                        items: const [
-                          BottomNavigationBarItem(icon: Icon(Icons.article_outlined), label: 'Teoría'),
-                          BottomNavigationBarItem(icon: Icon(Icons.science_outlined), label: 'Laboratorio'),
-                        ],
-                      )
-                    : null,
-
-                body: Padding(
-                  padding: const EdgeInsets.fromLTRB(8.0, 0, 8.0, 8.0),
-                  child: isMobile ? _buildMobileBody(context) : _buildDesktopBody(context),
-                ),
-              );
-            },
-          );
-        }
-      ),
+                )
+              : null,
+          body: Padding(
+            padding: const EdgeInsets.fromLTRB(8.0, 0, 8.0, 8.0),
+            child: isMobile ? _buildMobileBody(context) : _buildDesktopBody(context),
+          ),
+        );
+      },
     );
   }
 

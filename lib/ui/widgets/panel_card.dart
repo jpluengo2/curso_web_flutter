@@ -51,8 +51,8 @@ class _PanelCardState extends State<PanelCard> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final frameColor = Color.alphaBlend(widget.borderColor.withOpacity(0.45), theme.colorScheme.surface);
-    final contentBgColor = Color.alphaBlend(widget.borderColor.withOpacity(0.04), theme.colorScheme.surface);
+    final frameColor = Color.alphaBlend(widget.borderColor.withValues(alpha: 0.45), theme.colorScheme.surface);
+    final contentBgColor = Color.alphaBlend(widget.borderColor.withValues(alpha: 0.04), theme.colorScheme.surface);
 
     return Stack(
       clipBehavior: Clip.none,
@@ -111,7 +111,7 @@ class _PanelCardState extends State<PanelCard> {
               boxShadow: [
                 BoxShadow(
                   // CORRECCIÓN: Usamos el color de sombra del tema.
-                  color: theme.shadowColor.withOpacity(0.2),
+                  color: theme.shadowColor.withValues(alpha: 0.2),
                   blurRadius: 5,
                   offset: const Offset(0, 3),
                 )
@@ -139,7 +139,7 @@ class _PanelCardState extends State<PanelCard> {
                 IconButton(
                   icon: const Icon(Icons.remove_circle_outline, size: 20),
                   color: theme.colorScheme.onPrimary,
-                  disabledColor: theme.colorScheme.onPrimary.withOpacity(0.3),
+                  disabledColor: theme.colorScheme.onPrimary.withValues(alpha: 0.3),
                   onPressed: _scale > 0.5 ? _zoomOut : null,
                   tooltip: 'Reducir tamaño',
                   padding: EdgeInsets.zero,
@@ -168,7 +168,7 @@ class _PanelCardState extends State<PanelCard> {
                 IconButton(
                   icon: const Icon(Icons.add_circle_outline, size: 20),
                   color: theme.colorScheme.onPrimary,
-                  disabledColor: theme.colorScheme.onPrimary.withOpacity(0.3),
+                  disabledColor: theme.colorScheme.onPrimary.withValues(alpha: 0.3),
                   onPressed: _scale < 2.5 ? _zoomIn : null,
                   tooltip: 'Aumentar tamaño',
                   padding: EdgeInsets.zero,

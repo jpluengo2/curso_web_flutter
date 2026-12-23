@@ -1,3 +1,4 @@
+// ignore_for_file: file_names
 import 'package:flutter/material.dart';
 
 class Lab18WidgetsAvanzados extends StatelessWidget {
@@ -46,7 +47,47 @@ class Lab18WidgetsAvanzados extends StatelessWidget {
   }
 
   Widget _buildSectionHeader(String title) => Padding(padding: const EdgeInsets.only(bottom: 15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)), const Divider(thickness: 1)]));
-  Widget _buildExampleCard(String title, Widget content) => Container(decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey.shade200), borderRadius: BorderRadius.circular(12)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Container(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8), decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: const BorderRadius.vertical(top: Radius.circular(12))), child: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black54))), Padding(padding: const EdgeInsets.all(15), child: content)]));
+  Widget _buildExampleCard(String title, Widget content) {
+    return Builder(
+      builder: (context) {
+        final theme = Theme.of(context);
+        return Container(
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+            ),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  title,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(15),
+                child: content,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
 // 1. PAGEVIEW DEMO
@@ -60,6 +101,12 @@ class _PageViewDemoState extends State<PageViewDemo> {
   int _currentPage = 0;
 
   @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 150,
@@ -70,9 +117,9 @@ class _PageViewDemoState extends State<PageViewDemo> {
             controller: _controller,
             onPageChanged: (i) => setState(() => _currentPage = i),
             children: [
-              Container(color: Colors.blue.shade100, child: const Center(child: Text("Página 1: Bienvenida"))),
-              Container(color: Colors.green.shade100, child: const Center(child: Text("Página 2: Instrucciones"))),
-              Container(color: Colors.orange.shade100, child: const Center(child: Text("Página 3: Empezar"))),
+              Container(color: Colors.blue.withValues(alpha: 0.2), child: const Center(child: Text("Página 1: Bienvenida"))),
+              Container(color: Colors.green.withValues(alpha: 0.2), child: const Center(child: Text("Página 2: Instrucciones"))),
+              Container(color: Colors.orange.withValues(alpha: 0.2), child: const Center(child: Text("Página 3: Empezar"))),
             ],
           ),
           Padding(
@@ -181,17 +228,17 @@ class DraggableSheetDemo extends StatelessWidget {
       height: 300,
       child: Stack(
         children: [
-          Container(color: Colors.blueGrey.shade100, child: const Center(child: Text("Mapa de fondo (Simulado)"))),
+          Container(color: Theme.of(context).colorScheme.surfaceContainerHighest, child: const Center(child: Text("Mapa de fondo (Simulado)"))),
           DraggableScrollableSheet(
             initialChildSize: 0.3,
             minChildSize: 0.2,
             maxChildSize: 0.9,
             builder: (context, scrollController) {
               return Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                  boxShadow: [BoxShadow(blurRadius: 10, color: Colors.black26)],
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                  boxShadow: const [BoxShadow(blurRadius: 10, color: Colors.black26)],
                 ),
                 child: ListView.builder(
                   controller: scrollController,

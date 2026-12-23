@@ -1,3 +1,4 @@
+// ignore_for_file: file_names
 import 'package:flutter/material.dart';
 import 'dart:math';
 
@@ -10,7 +11,7 @@ class Lab19PerformanceOptimization extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       children: [
         Padding(
-          padding: EdgeInsets.only(bottom: 20),
+          padding: const EdgeInsets.only(bottom: 20),
           child: Text(
             "Laboratorio 19: Optimización y Rendimiento",
             textAlign: TextAlign.center,
@@ -106,7 +107,7 @@ Widget _buildExampleCard(BuildContext context, String title, Widget content) {
   return Container(
     decoration: BoxDecoration(
       color: theme.cardColor,
-      border: Border.all(color: theme.colorScheme.outlineVariant.withOpacity(0.5)),
+      border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
       borderRadius: BorderRadius.circular(12),
     ),
     child: Column(
@@ -133,13 +134,13 @@ class _HeavyWidget extends StatelessWidget {
 
   /// Constructor CONSTANTE.
   /// Flutter puede cachear y reutilizar instancias de este widget.
-  const _HeavyWidget.isConst({super.key})
+  const _HeavyWidget.isConst()
       : color = Colors.grey,
         text = "SOY CONST\n(Estático)";
 
   /// Constructor NO constante.
   /// Genera un color aleatorio para demostrar que se crea una nueva instancia.
-  _HeavyWidget.isNotConst({super.key})
+  _HeavyWidget.isNotConst()
       : color = Colors.primaries[Random().nextInt(Colors.primaries.length)],
         text = "NO CONST\n(Rebuild!)";
 

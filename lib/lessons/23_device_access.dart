@@ -1,3 +1,4 @@
+// ignore_for_file: file_names
 import 'package:flutter/material.dart';
 import 'dart:async';
 import 'dart:math';
@@ -19,7 +20,7 @@ class Lab23DeviceAccess extends StatelessWidget {
           color: Colors.orangeAccent,
           child: Padding(
             padding: EdgeInsets.all(8.0),
-            child: Text("⚠️ MODO SIMULACIÓN: Al estar en Web, simulamos el hardware (Cámara, GPS, Sensores) para enseñar la lógica sin requerir un dispositivo físico.", textAlign: TextAlign.center, style: TextStyle(fontSize: 11)),
+            child: Text("⚠️ MODO SIMULACIÓN: Simulamos el hardware (Cámara, GPS, Sensores) para enseñar la lógica sin requerir un dispositivo móvil físico.", textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.black87)),
           ),
         ),
         const SizedBox(height: 20),
@@ -55,7 +56,47 @@ class Lab23DeviceAccess extends StatelessWidget {
     );
   }
   Widget _buildSectionHeader(String title) => Padding(padding: const EdgeInsets.only(bottom: 15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)), const Divider(thickness: 1)]));
-  Widget _buildExampleCard(String title, Widget content) => Container(decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey.shade200), borderRadius: BorderRadius.circular(12)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Container(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8), decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: const BorderRadius.vertical(top: Radius.circular(12))), child: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black54))), Padding(padding: const EdgeInsets.all(15), child: content)]));
+  Widget _buildExampleCard(String title, Widget content) {
+    return Builder(
+      builder: (context) {
+        final theme = Theme.of(context);
+        return Container(
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+            ),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  title,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(15),
+                child: content,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
 // 1. PERMISSION SIMULATOR
@@ -65,7 +106,7 @@ class PermissionSimulator extends StatefulWidget {
   State<PermissionSimulator> createState() => _PermissionSimulatorState();
 }
 class _PermissionSimulatorState extends State<PermissionSimulator> {
-  Map<String, String> _permissions = {
+  final Map<String, String> _permissions = {
     "Cámara": "Desconocido",
     "Ubicación": "Desconocido",
     "Micrófono": "Denegado"
@@ -104,6 +145,7 @@ class _CameraSimulatorState extends State<CameraSimulator> {
   void _takePhoto() async {
     setState(() => _loading = true);
     await Future.delayed(const Duration(milliseconds: 800)); // Shutter lag
+    if (!mounted) return;
     setState(() { _hasPhoto = true; _loading = false; });
   }
 
@@ -138,6 +180,7 @@ class _LocationSimulatorState extends State<LocationSimulator> {
   void _getLocation() async {
     setState(() => _coords = "Triangulando satélites...");
     await Future.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
     setState(() => _coords = "Lat: 40.416${Random().nextInt(9)}\nLng: -3.703${Random().nextInt(9)}");
   }
 

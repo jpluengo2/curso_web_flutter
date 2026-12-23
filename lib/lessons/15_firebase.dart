@@ -1,3 +1,4 @@
+// ignore_for_file: file_names
 import 'package:flutter/material.dart';
 import 'dart:async';
 
@@ -17,7 +18,7 @@ class Lab15Firebase extends StatelessWidget {
           color: Colors.amberAccent,
           child: Padding(
             padding: EdgeInsets.all(8.0),
-            child: Text("⚠️ SIMULACIÓN: Este laboratorio simula el comportamiento de Firebase (Auth y Firestore) para funcionar en Web sin necesidad de configurar un proyecto de Google Console real.", textAlign: TextAlign.center, style: TextStyle(fontSize: 11)),
+            child: Text("⚠️ SIMULACIÓN: Este laboratorio simula el comportamiento de Firebase (Auth y Firestore) para funcionar en Web y Escritorio sin necesidad de configurar un proyecto de Google Console real.", textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: Colors.black87)),
           ),
         ),
         const SizedBox(height: 20),
@@ -37,7 +38,47 @@ class Lab15Firebase extends StatelessWidget {
     );
   }
   Widget _buildSectionHeader(String title) => Padding(padding: const EdgeInsets.only(bottom: 15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)), const Divider(thickness: 1)]));
-  Widget _buildExampleCard(String title, Widget content) => Container(decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey.shade200), borderRadius: BorderRadius.circular(12)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Container(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8), decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: const BorderRadius.vertical(top: Radius.circular(12))), child: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black54))), Padding(padding: const EdgeInsets.all(15), child: content)]));
+  Widget _buildExampleCard(String title, Widget content) {
+    return Builder(
+      builder: (context) {
+        final theme = Theme.of(context);
+        return Container(
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+            ),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  title,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(15),
+                child: content,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
 // 1. AUTH SIMULATOR
@@ -52,9 +93,17 @@ class _FirebaseAuthSimState extends State<FirebaseAuthSim> {
   final _email = TextEditingController();
   final _pass = TextEditingController();
 
+  @override
+  void dispose() {
+    _email.dispose();
+    _pass.dispose();
+    super.dispose();
+  }
+
   Future<void> _login() async {
     setState(() => _loading = true);
     await Future.delayed(const Duration(seconds: 1)); // Network delay
+    if (!mounted) return;
     setState(() {
       _isLogged = true;
       _loading = false;
@@ -111,6 +160,7 @@ class _FirestoreSimState extends State<FirestoreSim> {
   @override
   void dispose() {
     _collectionStream.close();
+    _ctrl.dispose();
     super.dispose();
   }
 
@@ -155,8 +205,10 @@ class _StorageSimState extends State<StorageSim> {
     setState(() { _uploading = true; _progress = 0; });
     for (int i = 0; i <= 10; i++) {
       await Future.delayed(const Duration(milliseconds: 200));
+      if (!mounted) return;
       setState(() => _progress = i / 10);
     }
+    if (!mounted) return;
     setState(() => _uploading = false);
   }
 

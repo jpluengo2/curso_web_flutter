@@ -72,7 +72,7 @@ class LessonSearchDelegate extends SearchDelegate<Lesson?> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.search_off, size: 60, color: Colors.grey.withOpacity(0.5)),
+            Icon(Icons.search_off, size: 60, color: Colors.grey.withValues(alpha: 0.5)),
             const SizedBox(height: 16),
             const Text(
               'No se encontró este concepto en ninguna lección.',
@@ -97,7 +97,7 @@ class LessonSearchDelegate extends SearchDelegate<Lesson?> {
         return ListTile(
           leading: CircleAvatar(
             radius: 14,
-            backgroundColor: theme.colorScheme.primary.withOpacity(0.2),
+            backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.2),
             child: Text(
               lesson.id, 
               style: TextStyle(

@@ -1,3 +1,4 @@
+// ignore_for_file: file_names
 import 'package:flutter/material.dart';
 
 class Lab08Themes extends StatelessWidget {
@@ -106,7 +107,7 @@ class Lab08Themes extends StatelessWidget {
           decoration: BoxDecoration(
             // MEJORA: Usar el color de la tarjeta del tema para adaptarse al modo oscuro/claro
             color: theme.cardColor,
-            border: Border.all(color: theme.colorScheme.outlineVariant.withOpacity(0.5)),
+            border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Column(
@@ -179,7 +180,7 @@ class _ColorSchemeExplorerState extends State<ColorSchemeExplorer> {
                   shape: BoxShape.circle,
                   // MEJORA: El borde de selección ahora usa un color del tema
                   border: _seedColor == color ? Border.all(color: theme.colorScheme.onSurface, width: 2) : null,
-                  boxShadow: [const BoxShadow(color: Colors.black12, blurRadius: 4)],
+                  boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
                 ),
               ),
             );
@@ -217,7 +218,7 @@ class _ColorSchemeExplorerState extends State<ColorSchemeExplorer> {
           // MEJORA: Expanded para que el texto del label ocupe el espacio disponible
           // y no cause overflow con el código hexadecimal.
           Expanded(child: Text(label, style: TextStyle(color: text, fontWeight: FontWeight.bold, fontSize: 12))),
-          Text("#${bg.value.toRadixString(16).substring(2).toUpperCase()}", style: TextStyle(color: text.withOpacity(0.7), fontSize: 10)),
+          Text("#${bg.toARGB32().toRadixString(16).substring(2).toUpperCase()}", style: TextStyle(color: text.withValues(alpha: 0.7), fontSize: 10)),
         ],
       ),
     );
@@ -238,7 +239,7 @@ class TypographyDemo extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         // MEJORA: El borde ahora usa un color del tema
-        border: Border.all(color: theme.colorScheme.outline.withOpacity(0.5)), 
+        border: Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.5)), 
         borderRadius: BorderRadius.circular(8)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -394,7 +395,7 @@ class _LightDarkSimulatorState extends State<LightDarkSimulator> {
                 decoration: BoxDecoration(
                   color: scheme.surface, // Color de fondo del tema
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Theme.of(context).colorScheme.outline.withOpacity(0.5)),
+                  border: Border.all(color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5)),
                   boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 10)],
                 ),
                 child: Scaffold(

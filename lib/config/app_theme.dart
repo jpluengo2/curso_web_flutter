@@ -49,8 +49,8 @@ class AppTheme {
     return ScrollbarThemeData(
       thumbVisibility: WidgetStateProperty.all(true),
       trackVisibility: WidgetStateProperty.all(true),
-      thumbColor: WidgetStateProperty.all(scheme.onSurface.withOpacity(0.3)),
-      trackColor: WidgetStateProperty.all(scheme.onSurface.withOpacity(0.05)),
+      thumbColor: WidgetStateProperty.all(scheme.onSurface.withValues(alpha: 0.3)),
+      trackColor: WidgetStateProperty.all(scheme.onSurface.withValues(alpha: 0.05)),
       thickness: WidgetStateProperty.all(8),
       radius: const Radius.circular(8),
       interactive: true,

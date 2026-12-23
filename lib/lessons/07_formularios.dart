@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart'; // Necesario para InputFormatters
+// ignore_for_file: file_names
+import 'package:flutter/material.dart'; // Necesario para InputFormatters
 
 class Lab07Formularios extends StatelessWidget {
   const Lab07Formularios({super.key});
@@ -116,26 +116,44 @@ class Lab07Formularios extends StatelessWidget {
   }
 
   Widget _buildExampleCard(String title, Widget content) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.grey.shade200),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade100,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+    return Builder(
+      builder: (context) {
+        final theme = Theme.of(context);
+        return Container(
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
             ),
-            child: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black54)),
+            borderRadius: BorderRadius.circular(12),
           ),
-          Padding(padding: const EdgeInsets.all(15), child: content),
-        ],
-      ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  title,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(15),
+                child: content,
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -325,15 +343,21 @@ class _SelectionWidgetsDemoState extends State<SelectionWidgetsDemo> {
         ),
         const Divider(),
         const Text("Preferencia de contacto:"),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Radio(value: 1, groupValue: _radioVal, onChanged: (v) => setState(() => _radioVal = v!)),
-            const Text("Email"),
-            const SizedBox(width: 20),
-            Radio(value: 2, groupValue: _radioVal, onChanged: (v) => setState(() => _radioVal = v!)),
-            const Text("SMS"),
-          ],
+        RadioGroup<int>(
+          groupValue: _radioVal,
+          onChanged: (v) {
+            if (v != null) setState(() => _radioVal = v);
+          },
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Radio<int>(value: 1),
+              Text("Email"),
+              SizedBox(width: 20),
+              Radio<int>(value: 2),
+              Text("SMS"),
+            ],
+          ),
         ),
         const Divider(),
         Padding(

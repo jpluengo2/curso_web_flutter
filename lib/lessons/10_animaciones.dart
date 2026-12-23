@@ -1,3 +1,4 @@
+// ignore_for_file: file_names
 import 'dart:math';
 import 'package:flutter/material.dart';
 
@@ -94,7 +95,7 @@ class Lab10Animaciones extends StatelessWidget {
         return Container(
           decoration: BoxDecoration(
             color: theme.cardColor,
-            border: Border.all(color: theme.colorScheme.outlineVariant.withOpacity(0.5)),
+            border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5)),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Column(

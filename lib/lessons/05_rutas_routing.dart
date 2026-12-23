@@ -1,3 +1,4 @@
+// ignore_for_file: file_names
 import 'package:flutter/material.dart';
 
 class Lab05Rutas extends StatelessWidget {
@@ -100,26 +101,44 @@ class Lab05Rutas extends StatelessWidget {
   }
 
   Widget _buildExampleCard(String title, Widget content) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Colors.grey.shade200),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade100,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+    return Builder(
+      builder: (context) {
+        final theme = Theme.of(context);
+        return Container(
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
             ),
-            child: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black54)),
+            borderRadius: BorderRadius.circular(12),
           ),
-          Padding(padding: const EdgeInsets.all(15), child: content),
-        ],
-      ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  title,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(15),
+                child: content,
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -299,6 +318,7 @@ class _SelectionScreenState extends State<SelectionScreen> {
   }
 
   Future<void> _navigateAndDisplaySelection(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
     // Navigator.push devuelve un Future que se completa cuando la ruta hace pop
     final result = await Navigator.push(
       context,
@@ -306,11 +326,11 @@ class _SelectionScreenState extends State<SelectionScreen> {
     );
 
     if (!mounted) return;
-    
+
     // Cuando volvemos, actualizamos la UI con el resultado
     if (result != null) {
       setState(() => _result = result);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Seleccionaste: $result")));
+      messenger.showSnackBar(SnackBar(content: Text("Seleccionaste: $result")));
     }
   }
 }

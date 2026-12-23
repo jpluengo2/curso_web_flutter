@@ -1,3 +1,4 @@
+// ignore_for_file: file_names
 import 'package:flutter/material.dart';
 
 class Lab26Branding extends StatelessWidget {
@@ -38,7 +39,47 @@ class Lab26Branding extends StatelessWidget {
   }
   
   Widget _buildSectionHeader(String title) => Padding(padding: const EdgeInsets.only(bottom: 15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)), const Divider(thickness: 1)]));
-  Widget _buildExampleCard(String title, Widget content) => Container(decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey.shade200), borderRadius: BorderRadius.circular(12)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Container(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8), decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: const BorderRadius.vertical(top: Radius.circular(12))), child: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black54))), Padding(padding: const EdgeInsets.all(15), child: content)]));
+  Widget _buildExampleCard(String title, Widget content) {
+    return Builder(
+      builder: (context) {
+        final theme = Theme.of(context);
+        return Container(
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+            ),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  title,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(15),
+                child: content,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
 // 1. ICON PREVIEWER
@@ -78,7 +119,7 @@ class _IconPreviewerState extends State<IconPreviewer> {
         decoration: BoxDecoration(
           color: _bg,
           borderRadius: BorderRadius.circular(round ? 30 : 12), // Redondo o Cuadrado
-          boxShadow: [BoxShadow(blurRadius: 5, color: Colors.black.withOpacity(0.2))],
+          boxShadow: [BoxShadow(blurRadius: 5, color: Colors.black.withValues(alpha: 0.2))],
         ),
         child: Icon(_icon, color: Colors.white, size: 30),
       ),
@@ -128,12 +169,12 @@ class _FakeSplashState extends State<_FakeSplash> {
   }
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return const Scaffold(
       backgroundColor: Colors.indigo,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          children: const [
+          children: [
             Icon(Icons.flutter_dash, size: 80, color: Colors.white),
             SizedBox(height: 20),
             CircularProgressIndicator(color: Colors.white),
@@ -169,7 +210,7 @@ class _FlavorSimulatorState extends State<FlavorSimulator> {
       Container(
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: _colors[_flavor]!.withOpacity(0.1),
+          color: _colors[_flavor]!.withValues(alpha: 0.1),
           border: Border.all(color: _colors[_flavor]!),
           borderRadius: BorderRadius.circular(8),
         ),
@@ -190,7 +231,7 @@ class _FlavorSimulatorState extends State<FlavorSimulator> {
         label: Text(label),
         selected: _flavor == key,
         onSelected: (v) => setState(() => _flavor = key),
-        selectedColor: _colors[key]!.withOpacity(0.3),
+        selectedColor: _colors[key]!.withValues(alpha: 0.3),
       ),
     );
   }

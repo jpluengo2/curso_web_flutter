@@ -1,11 +1,11 @@
 {
-    "name": "Curso Web de Flutter",
+    "name": "Curso de Programación en Flutter",
     "short_name": "Curso Flutter",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "Una aplicación interactiva para aprender Flutter para la web, con lecciones y laboratorios en vivo.",
+    "description": "Curso interactivo de programación en Flutter con lecciones teóricas y laboratorios en vivo.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

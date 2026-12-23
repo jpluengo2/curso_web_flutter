@@ -1,3 +1,4 @@
+// ignore_for_file: file_names
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart'; // Para Shortcuts
 
@@ -38,7 +39,47 @@ class Lab25WebDesktop extends StatelessWidget {
     );
   }
   Widget _buildSectionHeader(String title) => Padding(padding: const EdgeInsets.only(bottom: 15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)), const Divider(thickness: 1)]));
-  Widget _buildExampleCard(String title, Widget content) => Container(decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey.shade200), borderRadius: BorderRadius.circular(12)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Container(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8), decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: const BorderRadius.vertical(top: Radius.circular(12))), child: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black54))), Padding(padding: const EdgeInsets.all(15), child: content)]));
+  Widget _buildExampleCard(String title, Widget content) {
+    return Builder(
+      builder: (context) {
+        final theme = Theme.of(context);
+        return Container(
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+            ),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  title,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(15),
+                child: content,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
 // 1. RESPONSIVE LAYOUT
@@ -50,10 +91,10 @@ class ResponsiveLayoutDemo extends StatelessWidget {
       bool isWide = constraints.maxWidth > 500;
       return Container(
         height: 150,
-        color: isWide ? Colors.purple.shade50 : Colors.blue.shade50,
-        child: isWide 
-          ? Row(mainAxisAlignment: MainAxisAlignment.center, children: const [Icon(Icons.desktop_windows), SizedBox(width: 10), Text("Modo ESCRITORIO (Horizontal)")])
-          : Column(mainAxisAlignment: MainAxisAlignment.center, children: const [Icon(Icons.phone_android), SizedBox(height: 10), Text("Modo MÓVIL (Vertical)")]),
+        color: isWide ? Colors.purple.withValues(alpha: 0.15) : Colors.blue.withValues(alpha: 0.15),
+        child: isWide
+          ? const Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.desktop_windows), SizedBox(width: 10), Text("Modo ESCRITORIO (Horizontal)")])
+          : const Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(Icons.phone_android), SizedBox(height: 10), Text("Modo MÓVIL (Vertical)")]),
       );
     });
   }
@@ -100,6 +141,12 @@ class _ShortcutsDemoState extends State<ShortcutsDemo> {
   final FocusNode _focusNode = FocusNode();
 
   @override
+  void dispose() {
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Shortcuts requiere Foco
     return Focus(
@@ -117,7 +164,7 @@ class _ShortcutsDemoState extends State<ShortcutsDemo> {
         onTap: () => _focusNode.requestFocus(), // Asegurar foco al tocar
         child: Container(
           height: 100,
-          color: _focusNode.hasFocus ? Colors.green.shade50 : Colors.grey.shade100,
+          color: _focusNode.hasFocus ? Colors.green.withValues(alpha: 0.15) : Theme.of(context).colorScheme.surfaceContainerHighest,
           alignment: Alignment.center,
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(_focusNode.hasFocus ? "Teclado Activo" : "Toca aquí para activar teclado", style: TextStyle(color: _focusNode.hasFocus ? Colors.green : Colors.grey)),

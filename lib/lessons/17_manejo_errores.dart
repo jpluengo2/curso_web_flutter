@@ -1,3 +1,4 @@
+// ignore_for_file: file_names
 import 'package:flutter/material.dart';
 import 'dart:async';
 
@@ -46,7 +47,47 @@ class Lab17ManejoErrores extends StatelessWidget {
   }
 
   Widget _buildSectionHeader(String title) => Padding(padding: const EdgeInsets.only(bottom: 15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.blue)), const Divider(thickness: 1)]));
-  Widget _buildExampleCard(String title, Widget content) => Container(decoration: BoxDecoration(color: Colors.white, border: Border.all(color: Colors.grey.shade200), borderRadius: BorderRadius.circular(12)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Container(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8), decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: const BorderRadius.vertical(top: Radius.circular(12))), child: Text(title, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black54))), Padding(padding: const EdgeInsets.all(15), child: content)]));
+  Widget _buildExampleCard(String title, Widget content) {
+    return Builder(
+      builder: (context) {
+        final theme = Theme.of(context);
+        return Container(
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+            ),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHighest,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  title,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(15),
+                child: content,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
 // 1. TRY-CATCH DEMO
@@ -59,13 +100,19 @@ class _TryCatchDemoState extends State<TryCatchDemo> {
   String _result = "Esperando cálculo...";
   final _ctrl = TextEditingController(text: "0");
 
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
   void _calculate() {
     try {
       int divisor = int.parse(_ctrl.text);
       // Provocamos el error
-      int calc = 100 ~/ divisor; 
+      int calc = 100 ~/ divisor;
       setState(() => _result = "Resultado: $calc");
-    } on IntegerDivisionByZeroException {
+    } on UnsupportedError {
       setState(() => _result = "❌ Error: No se puede dividir por cero");
     } on FormatException {
       setState(() => _result = "❌ Error: Ingresa un número válido");
@@ -116,7 +163,7 @@ class _AsyncErrorDemoState extends State<AsyncErrorDemo> {
     return Column(children: [
       Text(_status, textAlign: TextAlign.center),
       const SizedBox(height: 10),
-      ElevatedButton(onPressed: _makeRequest, style: ElevatedButton.styleFrom(backgroundColor: Colors.orange.shade100), child: const Text("Simular Petición Fallida"))
+      ElevatedButton(onPressed: _makeRequest, style: ElevatedButton.styleFrom(backgroundColor: Colors.orange.withValues(alpha: 0.15)), child: const Text("Simular Petición Fallida"))
     ]);
   }
 }
@@ -190,6 +237,7 @@ class _RetryLogicDemoState extends State<RetryLogicDemo> {
     bool success = false;
     while (_attempts < 3 && !success) {
       _attempts++;
+      if (!mounted) return;
       setState(() => _msg = "Intento $_attempts de 3...");
       await Future.delayed(const Duration(milliseconds: 800));
       
@@ -199,6 +247,7 @@ class _RetryLogicDemoState extends State<RetryLogicDemo> {
       }
     }
 
+    if (!mounted) return;
     setState(() {
       _loading = false;
       _msg = success ? "✅ ¡Conectado al tercer intento!" : "❌ Falló tras 3 intentos";
