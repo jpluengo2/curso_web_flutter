@@ -49,3 +49,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Entregables compilados de distribución (Windows portable / instaladores)
+/dist/
+
